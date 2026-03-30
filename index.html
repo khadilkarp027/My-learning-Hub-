@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Personal Video Vault</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white p-5">
+    <div class="max-w-5xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6 text-purple-400">🚀 My Video Vault</h1>
+
+        <div class="bg-gray-800 p-6 rounded-lg mb-8 shadow-lg">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <input id="videoTitle" type="text" placeholder="Video Title" class="bg-gray-700 p-2 rounded border border-gray-600 outline-none focus:border-purple-500">
+                <input id="videoUrl" type="text" placeholder="YouTube Link" class="bg-gray-700 p-2 rounded border border-gray-600 outline-none focus:border-purple-500">
+                <select id="videoCategory" class="bg-gray-700 p-2 rounded border border-gray-600">
+                    <option value="General">General</option>
+                    <option value="Intune">Intune</option>
+                    <option value="Azure">Azure</option>
+                    <option value="Personal">Personal</option>
+                </select>
+            </div>
+            <button onclick="addVideo()" class="mt-4 w-full bg-purple-600 hover:bg-purple-700 p-2 rounded font-bold transition">Save to My Wall</button>
+        </div>
+
+        <div id="tabs" class="flex gap-4 mb-6 overflow-x-auto pb-2">
+            <button onclick="renderVideos('All')" class="px-4 py-1 bg-purple-500 rounded-full">All</button>
+            </div>
+
+        <div id="videoWall" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
+    </div>
+
+    <script>
+        let videos = JSON.parse(localStorage.getItem('myVideos')) || [];
+
+        function addVideo() {
+            const title = document.getElementById('videoTitle').value;
+            const url = document.getElementById('videoUrl').value;
+            const category = document.getElementById('videoCategory').value;
+
+            if(!title || !url) return alert("Please fill all fields");
+
+            // Convert standard YT link to Embed link
+            const videoId = url.split('v=')[1]?.split('&')[0] || url.split('/').pop();
+            const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}`;
+
+            videos.push({ title, embedUrl, category });
+            localStorage.setItem('myVideos', JSON.stringify(videos));
+            
+            document.getElementById('videoTitle').value = '';
+            document.getElementById('videoUrl').value = '';
+            renderVideos();
+        }
+
+        function renderVideos(filter = 'All') {
+            const wall = document.getElementById('videoWall');
+            wall.innerHTML = '';
+            
+            const filtered = filter === 'All' ? videos : videos.filter(v => v.category === filter);
+
+            filtered.forEach((v, index) => {
+                wall.innerHTML += `
+                    <div class="bg-gray-800 rounded-lg overflow-hidden shadow-md">
+                        <div class="relative h-48">
+                            <iframe class="absolute w-full h-full" src="${v.embedUrl}" frameborder="0" allowfullscreen></iframe>
+                        </div>
+                        <div class="p-4 flex justify-between items-center">
+                            <div>
+                                <p class="text-xs text-purple-400 font-bold uppercase">${v.category}</p>
+                                <h3 class="font-semibold">${v.title}</h3>
+                            </div>
+                            <button onclick="deleteVideo(${index})" class="text-red-500 hover:text-red-300">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function deleteVideo(index) {
+            videos.splice(index, 1);
+            localStorage.setItem('myVideos', JSON.stringify(videos));
+            renderVideos();
+        }
+
+        renderVideos(); // Initial Load
+    </script>
+</body>
+</html>
